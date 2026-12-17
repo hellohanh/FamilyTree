@@ -5,7 +5,7 @@ const DIALOG=`<div id="lkOv" style="position:fixed;inset:0;z-index:70;background
  <div style="font-size:12px;font-weight:700;letter-spacing:.12em;color:#D9A521;text-transform:uppercase;margin-bottom:8px">🔗 Already in another tree</div>
  <div style="font-size:19px;font-weight:700;margin-bottom:14px">Is this Bà Thương from <span style="color:#D9A521">Hạnh's Paternal Grandpa</span>?</div>
  <div style="display:flex;align-items:center;gap:12px;background:#262626;border:1.5px solid #D9A521;border-radius:10px;padding:8px 12px 8px 8px">
-  <img src="../v2/assets/avatars/set2-black-white-female.webp" style="width:48px;height:48px;border-radius:4px">
+  <img src="../v2/assets/avatars/w-long-white-nonla.webp" style="width:48px;height:48px;border-radius:4px">
   <div style="flex:1"><div style="font-size:16px;font-weight:700">Thương (Tường)</div><div style="font-size:12.5px;color:#9a948a">vợ của Hai · mẹ của Văn, Chương, Dương, Hùng, Thanh, Tường</div></div>
   <img src="../assets/wings_marigold.png" style="width:48px;height:24px">
  </div>

@@ -41,13 +41,15 @@
  const nm=id=>{const p=G.P[id]||{};return (p.first||'??')},nmA=id=>{const p=G.P[id]||{};return (p.first||'??')+(p.alt?' ('+p.alt+')':'')};
  const gen=id=>(G.P[id]||{}).g||'?',he=id=>gen(id)==='F'?'she':gen(id)==='M'?'he':'they',his=id=>gen(id)==='F'?'her':gen(id)==='M'?'his':'their';
  const ws=(id,m,f,x)=>gen(id)==='M'?m:gen(id)==='F'?f:x;
- // Hanh: "add the avatar to each of the relative" — a real photo when there is one, else the drawn avatar; a couple
- // shares one set (Entry 77), picked from their ids so it stays the same
- const SETS=['set1-blue','set2-black-white','set3-gold-red','set4-porcelain-jade','set5-purple-lilac','set6-brown-checkered'];
+ // Hanh: "add the avatar to each of the relative" — a real photo when there is one, else the drawn avatar. Entry 259: the
+ // painted avatars — a couple gets its colorways once (AVL.partner: 60% matching), each person their own hair / headwear
+ const RC=new Map(),RL=new Map();
  function av(id){try{const ph=typeof PHOTO!=='undefined'&&PHOTO.get(id);if(ph&&ph.url)return `<img class="ra" src="${esc(ph.url)}" alt="">`}catch(e){}
-  const g=gen(id);if(g!=='M'&&g!=='F')return '<span class="ra none">?</span>';const base=window.AVATAR?window.AVATAR({d:null,g}):'';if(!base)return '<span class="ra none">?</span>';
-  const key=[id,...(G.sp[id]||[])].sort()[0];let h=0;for(const ch of key)h=(h*31+ch.charCodeAt(0))>>>0;
-  return `<img class="ra" src="${esc(base.replace(/set\d-[a-z-]+?-(male|female)\.webp/,SETS[h%6]+'-$1.webp'))}" alt="">`}
+  const g=gen(id);if(g!=='M'&&g!=='F')return '<span class="ra none">?</span>';const base=window.AVATAR?window.AVATAR({d:null,g}):'';if(!base||!window.AVL)return '<span class="ra none">?</span>';
+  const key=[id,...(G.sp[id]||[])].sort()[0];
+  if(!RC.has(key)){const m=AVL.pick(AVL.COL);RC.set(key,{M:m,F:AVL.partner(m)})}
+  if(!RL.has(id))RL.set(id,base.slice(0,base.lastIndexOf('/')+1)+AVL.look(g,RC.get(key)[g]).split('/').pop());
+  return `<img class="ra" src="${esc(RL.get(id))}" alt="">`}
  // all ancestors of `a` with their distance and the step back towards `a`
  function ups(a){const out=new Map([[a,{d:0,next:null}]]),q=[a];while(q.length){const x=q.shift();(G.par[x]||[]).forEach(p=>{if(!out.has(p)){out.set(p,{d:out.get(x).d+1,next:x});q.push(p)}})}return out}
  // blood ties between a and b: one per side (through a's father / mother), the nearest shared ancestor on each

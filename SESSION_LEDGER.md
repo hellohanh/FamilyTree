@@ -3496,3 +3496,23 @@ Session S019 (Entries 247–258) covered:
   (thin scrollbar, fits the screen); the tree no longer catches its wheel / touch scrolling.
 - relation.js; relationship.js checks the note. ALL PASS computer + phone; both_ways.js passes. **Pushed** (Hanh: "Lock,
   commit and push"); added to the S019 stop protocol.
+
+## Entry 259 (2026-12-17, S020) — Painted avatars: one man, one woman; random outfit + headwear; couples match ~60%
+- Hanh rebuilt the avatars with an image tool (Claude wrote the prompts, lined everything up and cut the layers): one man
+  (2 haircuts: neat side part, swept side part) and one woman (6 hairstyles: low side bun, long straight, high updo,
+  half-up waves, side chignon, side braid); head turned slightly with a 7° tilt; skin warmed to 40% of a light tan.
+- 11 colorways for both: blue, black, white, gold, red, porcelain, jade, purple, lilac, brown áo bà ba + khăn rằn,
+  black áo bà ba + khăn rằn. Headwear: khăn đóng (neat side part only), khăn vấn (the 3 updos), each painted with its
+  outfit's own fabric colours; nón lá (both men's cuts; women's long / waves / braid only); 4 hair flowers (any women's style).
+- **Removed** the old 12 avatars (set1–set6) and their sources. New: 451 ready-made pictures, 256 px, 8.2 MB, in
+  v2/assets/avatars/ named `<m|w>-<hair>-<colorway>[-<headwear>].webp`.
+- Hanh: "Randomize the wardrobe and headgear … The wardrobe should match about 60% of the time" — each couple gets a man's
+  colorway and a woman's colorway: the same 60% of the time, else one of the **33 pairs Hanh approved** in a grid (AVL.PAIRS).
+  Each person gets a random haircut / hairstyle and headwear (none 40%, flower 35%, hat 25% for women; men neat: none 50 /
+  khăn đóng 25 / nón lá 25, swept: none 65 / nón lá 35). New pick each visit, the same all visit (Entry 103); siblings'
+  couples still differ (Entry 110, now 11 colorways); Ông Cố & Bà Cố keep the brown áo bà ba; photos still win.
+- Code: `AVL` in the template (replaces SETS/SETMAP); relation.js uses it; editors' page keeps looks across a save reload
+  (sessionStorage hft-minh-cols / hft-minh-looks); picture page defaults updated.
+- Test: tools/tests/avatars_v3.js (computer + phone) — 60.0% match, no unapproved pairs, headwear rules on 40,000 picks, all
+  197 side-view avatars exist and load, Relationship card avatars. ALL PASS; relationship, both_ways, landing pass;
+  editors' page loads with no errors. Committed, **not pushed**.

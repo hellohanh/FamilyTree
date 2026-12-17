@@ -71,13 +71,14 @@ def build(R, mode='minh', T=None, name=None):
     P("$('pClear').disabled=!FOCAL;$('pClearSub').textContent=FOCAL?FOCAL.nm:'No one picked';", "$('pClear').disabled=!FOCAL&&!window.XT;$('pClearSub').textContent=FOCAL?FOCAL.nm:window.XT&&window.XTNM?window.XTNM+' (titles)':'No one picked';")
     P("$('pClear').onclick=()=>{if(!FOCAL)return;", "$('pClear').onclick=()=>{if(!FOCAL){if(window.XT&&window.XTCLEAR){window.XTCLEAR();shut()}return}")
     # 6. a reload after a save is the same visit: keep each couple's avatar set and the drop-once-per-visit memory
-    P("const setOf=d=>SETMAP.get(d)??5;",
-      "(function(){let S={};try{S=JSON.parse(sessionStorage.getItem('hft-minh-sets'))||{}}catch(e){}"
-      "h.each(d=>{const c=d.data.k[0];if(S[c]!=null&&d!==h)SETMAP.set(d,S[c])});"
-      "h.each(d=>{const ks=d.children||[],used=new Set([SETMAP.get(d)]);ks.forEach(c=>{if(S[c.data.k[0]]!=null)used.add(SETMAP.get(c))});"
-      "ks.forEach(c=>{if(S[c.data.k[0]]!=null)return;let v=SETMAP.get(c);if(used.has(v)){const f=[0,1,2,3,4,5].find(x=>!used.has(x));if(f!=null)v=f}SETMAP.set(c,v);used.add(v)})});"
-      "h.each(d=>{S[d.data.k[0]]=SETMAP.get(d)});try{sessionStorage.setItem('hft-minh-sets',JSON.stringify(S))}catch(e){}})();\n"
-      " const setOf=d=>SETMAP.get(d)??5;")
+    # Entry 259: same for the painted avatars — each couple's colorways and each person's look are kept for the visit
+    P(" const LOOK=new Map(),NID=new WeakMap();let nid=0;",
+      " (function(){let S={};try{S=JSON.parse(sessionStorage.getItem('hft-minh-cols'))||{}}catch(e){}"
+      "h.each(d=>{const c=d.data.k[0];if(S[c]&&d!==h)CMAP.set(d,S[c])});h.each(d=>{S[d.data.k[0]]=CMAP.get(d)});"
+      "try{sessionStorage.setItem('hft-minh-cols',JSON.stringify(S))}catch(e){}})();\n"
+      " const LOOK=new Map((()=>{try{return Object.entries(JSON.parse(sessionStorage.getItem('hft-minh-looks'))||{})}catch(e){return []}})()),NID=new WeakMap();let nid=0;"
+      "const LOOKSAVE=()=>{clearTimeout(LOOKSAVE.t);LOOKSAVE.t=setTimeout(()=>{try{const o={};LOOK.forEach((v,k)=>{if(k[0]==='c')o[k]=v});sessionStorage.setItem('hft-minh-looks',JSON.stringify(o))}catch(e){}},300)};")
+    P("LOOK.set(k,AVL.look(q.g,AVL.COL[q.g==='M'?c.m:c.w]))}", "LOOK.set(k,AVL.look(q.g,AVL.COL[q.g==='M'?c.m:c.w]));LOOKSAVE()}")
     P("let T0=d3.zoomIdentity,cards=[],lines=[],cols={},LV={},DROPPED={};",
       "let T0=d3.zoomIdentity,cards=[],lines=[],cols={},LV={},DROPPED=(()=>{try{return JSON.parse(sessionStorage.getItem('hft-minh-dropped'))||{}}catch(e){return {}}})();")
     P("DROPPED[MODE]=true;", "DROPPED[MODE]=true;try{sessionStorage.setItem('hft-minh-dropped',JSON.stringify(DROPPED))}catch(e){}")

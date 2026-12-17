@@ -733,7 +733,34 @@ const photoOf=q=>q&&q.cell!=null?PHOTO.get(window.PID(q.cell)):null;
 window.PENDING=(g,x,y,s,q)=>{const ph=photoOf(q);if(!ph||!ph.pending)return;const hh=Math.max(10,s*.26);
  g.append('rect').attr('x',x).attr('y',y+s-hh).attr('width',s).attr('height',hh).attr('fill','rgba(22,22,22,.78)').style('pointer-events','none');
  g.append('text').attr('x',x+s/2).attr('y',y+s-hh/2).attr('dy','.35em').attr('text-anchor','middle').attr('font-size',hh*.72).attr('font-weight',700).attr('fill','#f1ece4').style('pointer-events','none').text('Pending')};
-const TREES=['../assets/splash1-v2.webp','../assets/splash2-v2.webp'], AVS={M:'../v2/assets/avatars/set6-brown-checkered-male.webp',F:'../v2/assets/avatars/set6-brown-checkered-female.webp'};
+const TREES=['../assets/splash1-v2.webp','../assets/splash2-v2.webp'];
+/* ================= Avatars v3 (Entry 259) =================
+   One man and one woman, painted (2026-12-17). Every avatar is one ready-made picture in ../v2/assets/avatars/:
+   <m|w>-<hair>-<colorway>[-<headwear>].webp. Hanh: "Randomize the wardrobe and headgear for both male and female
+   avatars. The wardrobe should match about 60% of the time" — the other 40% use only the man / woman colorway pairs
+   Hanh approved (AVL.PAIRS). Headwear rules: khăn đóng only on the neat side part and matches his outfit; khăn vấn
+   only on the three updos and matches her outfit; nón lá on both men's cuts and only the long / braided women's
+   styles; the four hair flowers on any women's style. A new random look every visit (Entry 103), the same all visit. */
+const AVL=(function(){
+ const D='../v2/assets/avatars/';
+ const COL=['blue','black','white','gold','red','porcelain','jade','purple','lilac','brown','blackbaba'];
+ const PAIRS=/*PAIRS*/[['black','white'],['black','gold'],['black','red'],['black','porcelain'],['black','jade'],['black','purple'],['black','lilac'],['blue','black'],['white','black'],['gold','black'],['red','black'],['porcelain','black'],['jade','black'],['purple','black'],['lilac','black'],['red','white'],['white','red'],['red','gold'],['gold','red'],['white','blue'],['white','jade'],['white','purple'],['white','lilac'],['blue','white'],['jade','white'],['purple','white'],['lilac','white'],['brown','blackbaba'],['blackbaba','brown'],['gold','purple'],['purple','gold'],['blue','porcelain'],['porcelain','blue']]/*/PAIRS*/;   // [man colorway, woman colorway] pairs Hanh approved for couples that don't match
+ const MATCH=0.6;
+ const MH=['neat','swept'],WH=['lowbun','long','updo','waves','chignon','braid'];
+ const LONG=new Set(['long','waves','braid']),UPDO=new Set(['updo','lowbun','chignon']),FLOW=['flblue','flred','flcream','fllotus'];
+ const pick=a=>a[Math.floor(Math.random()*a.length)];
+ const file=(g,hair,col,head)=>D+(g==='M'?'m':'w')+'-'+hair+'-'+col+(head?'-'+head:'')+'.webp';
+ // the woman's colorway for a man's colorway: same 60% of the time, else one of Hanh's approved pairs (same if none)
+ function partner(mc){if(Math.random()<MATCH)return mc;const ok=PAIRS.filter(p=>p[0]===mc);return ok.length?pick(ok)[1]:mc}
+ function look(g,col){   // hair + headwear for one person wearing `col`
+  if(g==='M'){const hair=pick(MH),r=Math.random();
+   const head=hair==='neat'?(r<.5?'':r<.75?'khandong':'nonla'):(r<.65?'':'nonla');return file('M',hair,col,head)}
+  const hair=pick(WH),r=Math.random();
+  const head=r<.4?'':r<.75?pick(FLOW):(LONG.has(hair)?'nonla':'khanvan');return file('F',hair,col,head)}
+ // Ông Cố & Bà Cố stay as they were (Entry 77): the brown áo bà ba with the khăn rằn
+ const FIXED={M:file('M','neat','brown'),F:file('F','lowbun','brown')};
+ return {D,COL,PAIRS,MATCH,file,partner,look,FIXED,pick}})();
+window.AVL=AVL;const AVS=AVL.FIXED;
 const $=id=>document.getElementById(id);
 function toast(t){const e=$('toast');e.textContent=t;e.style.opacity=1;clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.opacity=0,2200)}
 
@@ -1046,18 +1073,18 @@ function paneSync(){const inView=['simple','side','top'].some(c=>document.body.c
  const ss=d3.select('#ssv');
  // Entry 101 (Hanh): a child's card also shows their wife / husband, one line each under the child
  const spouses=p=>P.filter(q=>q.d===p.d&&q.i>0),SL=()=>CH;   // Entry 105: the spouse line is as tall as the child's, so every avatar is the same size
- // Entry 102 (Hanh): avatars instead of ♂/♀ — Entry 77's rules: a couple shares one set; Ông Cố & Bà Cố are set 6;
- // until Hanh picks a set for a couple it is a random pick per visit (Entry 103); a real photo will replace it
- const SETS=['set1-blue','set2-black-white','set3-gold-red','set4-porcelain-jade','set5-purple-lilac','set6-brown-checkered'];
- const SEED=Math.floor(Math.random()*1e9);   // Hanh: a new random pick each time the site opens (same within the visit)
- // Entry 110 (Hanh): "for family with less than six couples, do not duplicate the same avatar set" — a family unit is a
- // couple and their children's couples; each child's couple gets a different set from its siblings and from the parents
- // (6 sets: a unit of up to 6 couples never repeats). Bigger units go round the sets again, still not next to each other.
- const SETMAP=new Map();(function(){SETMAP.set(h,5);h.eachBefore(d=>{const ks=d.children||[];if(!ks.length)return;
-   const pool=d3.shuffle([0,1,2,3,4,5].filter(x=>x!==SETMAP.get(d)));ks.forEach((c,i)=>SETMAP.set(c,pool[i%pool.length]))})})();
- (function(){let S={};try{S=JSON.parse(sessionStorage.getItem('hft-minh-sets'))||{}}catch(e){}h.each(d=>{const c=d.data.k[0];if(S[c]!=null&&d!==h)SETMAP.set(d,S[c])});h.each(d=>{const ks=d.children||[],used=new Set([SETMAP.get(d)]);ks.forEach(c=>{if(S[c.data.k[0]]!=null)used.add(SETMAP.get(c))});ks.forEach(c=>{if(S[c.data.k[0]]!=null)return;let v=SETMAP.get(c);if(used.has(v)){const f=[0,1,2,3,4,5].find(x=>!used.has(x));if(f!=null)v=f}SETMAP.set(c,v);used.add(v)})});h.each(d=>{S[d.data.k[0]]=SETMAP.get(d)});try{sessionStorage.setItem('hft-minh-sets',JSON.stringify(S))}catch(e){}})();
- const setOf=d=>SETMAP.get(d)??5;
- const avatar=q=>photoOf(q)?photoOf(q).url:q.g==='F'||q.g==='M'?`../v2/assets/avatars/${SETS[setOf(q.d)]}-${q.g==='F'?'female':'male'}.webp`:'';
+ // Entry 102 (Hanh): avatars instead of ♂/♀. Entry 259: the painted avatars (AVL above). A couple gets a man's colorway
+ // and a woman's colorway (AVL.partner: 60% the same); everyone in the couple wears their side's colorway. Entry 110 kept:
+ // in a family unit (a couple and their children's couples) each couple's colorway differs from its siblings' and the
+ // parents' (11 colorways). Ông Cố & Bà Cố keep the brown áo bà ba. A real photo still replaces the avatar.
+ const CMAP=new Map(),N=AVL.COL.length;(function(){const root={m:9,w:9};CMAP.set(h,root);h.eachBefore(d=>{const ks=d.children||[];if(!ks.length)return;
+   const pool=d3.shuffle(d3.range(N).filter(x=>x!==CMAP.get(d).m));ks.forEach((c,i)=>{const m=pool[i%pool.length];CMAP.set(c,{m,w:AVL.COL.indexOf(AVL.partner(AVL.COL[m]))})})})})();
+ (function(){let S={};try{S=JSON.parse(sessionStorage.getItem('hft-minh-cols'))||{}}catch(e){}h.each(d=>{const c=d.data.k[0];if(S[c]&&d!==h)CMAP.set(d,S[c])});h.each(d=>{S[d.data.k[0]]=CMAP.get(d)});try{sessionStorage.setItem('hft-minh-cols',JSON.stringify(S))}catch(e){}})();
+ const LOOK=new Map((()=>{try{return Object.entries(JSON.parse(sessionStorage.getItem('hft-minh-looks'))||{})}catch(e){return []}})()),NID=new WeakMap();let nid=0;const LOOKSAVE=()=>{clearTimeout(LOOKSAVE.t);LOOKSAVE.t=setTimeout(()=>{try{const o={};LOOK.forEach((v,k)=>{if(k[0]==='c')o[k]=v});sessionStorage.setItem('hft-minh-looks',JSON.stringify(o))}catch(e){}},300)};
+ const avatar=q=>{if(photoOf(q))return photoOf(q).url;if(q.g!=='F'&&q.g!=='M')return '';
+  const d=q.d;if(!d||d===h)return AVL.FIXED[q.g];
+  if(!NID.has(d))NID.set(d,++nid);const k=q.cell!=null?'c'+q.cell:'n'+NID.get(d)+q.g;
+  if(!LOOK.has(k)){const c=CMAP.get(d)||{m:9,w:9};LOOK.set(k,AVL.look(q.g,AVL.COL[q.g==='M'?c.m:c.w]));LOOKSAVE()}return LOOK.get(k)};
  const cardH=(p,role)=>role==='child'?CH+spouses(p).length*SL():CH;
  const line0=(p,role)=>{const n=role==='child'?1+spouses(p).length:1,LH=(cardH(p,role)-(n>1?12:0))/n;return (n>1?6:0)+LH/2};
  let FSC=16;
@@ -2205,13 +2232,15 @@ setTimeout(()=>{const st=MINH.restore;if(!st)return;const B=document.body;FOCAL=
  const nm=id=>{const p=G.P[id]||{};return (p.first||'??')},nmA=id=>{const p=G.P[id]||{};return (p.first||'??')+(p.alt?' ('+p.alt+')':'')};
  const gen=id=>(G.P[id]||{}).g||'?',he=id=>gen(id)==='F'?'she':gen(id)==='M'?'he':'they',his=id=>gen(id)==='F'?'her':gen(id)==='M'?'his':'their';
  const ws=(id,m,f,x)=>gen(id)==='M'?m:gen(id)==='F'?f:x;
- // Hanh: "add the avatar to each of the relative" — a real photo when there is one, else the drawn avatar; a couple
- // shares one set (Entry 77), picked from their ids so it stays the same
- const SETS=['set1-blue','set2-black-white','set3-gold-red','set4-porcelain-jade','set5-purple-lilac','set6-brown-checkered'];
+ // Hanh: "add the avatar to each of the relative" — a real photo when there is one, else the drawn avatar. Entry 259: the
+ // painted avatars — a couple gets its colorways once (AVL.partner: 60% matching), each person their own hair / headwear
+ const RC=new Map(),RL=new Map();
  function av(id){try{const ph=typeof PHOTO!=='undefined'&&PHOTO.get(id);if(ph&&ph.url)return `<img class="ra" src="${esc(ph.url)}" alt="">`}catch(e){}
-  const g=gen(id);if(g!=='M'&&g!=='F')return '<span class="ra none">?</span>';const base=window.AVATAR?window.AVATAR({d:null,g}):'';if(!base)return '<span class="ra none">?</span>';
-  const key=[id,...(G.sp[id]||[])].sort()[0];let h=0;for(const ch of key)h=(h*31+ch.charCodeAt(0))>>>0;
-  return `<img class="ra" src="${esc(base.replace(/set\d-[a-z-]+?-(male|female)\.webp/,SETS[h%6]+'-$1.webp'))}" alt="">`}
+  const g=gen(id);if(g!=='M'&&g!=='F')return '<span class="ra none">?</span>';const base=window.AVATAR?window.AVATAR({d:null,g}):'';if(!base||!window.AVL)return '<span class="ra none">?</span>';
+  const key=[id,...(G.sp[id]||[])].sort()[0];
+  if(!RC.has(key)){const m=AVL.pick(AVL.COL);RC.set(key,{M:m,F:AVL.partner(m)})}
+  if(!RL.has(id))RL.set(id,base.slice(0,base.lastIndexOf('/')+1)+AVL.look(g,RC.get(key)[g]).split('/').pop());
+  return `<img class="ra" src="${esc(RL.get(id))}" alt="">`}
  // all ancestors of `a` with their distance and the step back towards `a`
  function ups(a){const out=new Map([[a,{d:0,next:null}]]),q=[a];while(q.length){const x=q.shift();(G.par[x]||[]).forEach(p=>{if(!out.has(p)){out.set(p,{d:out.get(x).d+1,next:x});q.push(p)}})}return out}
  // blood ties between a and b: one per side (through a's father / mother), the nearest shared ancestor on each
